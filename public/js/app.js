@@ -250,7 +250,9 @@ function vServicos() {
             ${s.duracao_min ? `<p class="meta"><span>${ico('i-relogio')}cerca de ${esc(duracao(s.duracao_min))}</span></p>` : ''}
           </div>
           <div class="valor">${s.preco === null ? '<span class="consulta">Sob consulta</span>' : `${s.a_partir ? '<small>a partir de</small>' : ''}<b>${esc(brl.format(s.preco))}</b><small class="forma">à vista</small>${creditoTexto(s) ? `<small class="credito">${esc(creditoTexto(s))}</small>` : ''}`}</div>
-          <a class="link-seta agendar-este" href="/agendar?servico=${esc(s.id)}" data-link>Agendar este${ico('i-seta')}</a>
+          ${s.preco === null
+            ? `<a class="link-seta agendar-este" href="${esc(whats(`Oi, Letícia! Queria saber sobre ${s.nome}.`))}" target="_blank" rel="noopener noreferrer">Consultar no WhatsApp${ico('i-seta')}</a>`
+            : `<a class="link-seta agendar-este" href="/agendar?servico=${esc(s.id)}" data-link>Agendar este${ico('i-seta')}</a>`}
         </li>`).join('')}
       </ul>
     </div>
