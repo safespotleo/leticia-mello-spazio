@@ -77,7 +77,7 @@ export function montarMel(dados, { navegar }) {
         const ul = el('ul', { class: 'tabela' });
         for (const it of p.itens) {
           if (it.cat) ul.append(el('li', { class: 'cat', text: it.cat }));
-          else ul.append(el('li', {}, el('span', { text: it.nome }), el('b', { text: it.valor })));
+          else ul.append(el('li', {}, el('span', { text: it.nome }), el('b', { text: it.valor }, it.sub ? el('small', { text: it.sub }) : null)));
         }
         frag.append(ul);
       } else if (p.tipo === 'acoes') {

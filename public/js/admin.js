@@ -383,8 +383,8 @@ function vServicos() {
     ${cats.length ? cats.map((c) => `<h2 class="cat-titulo">${esc(c)}</h2>
       <ul class="linhas">${st.servicos.filter((s) => s.categoria === c).map((s) => `
         <li class="linha ${s.ativo ? '' : 'inativo'}" data-id="${esc(s.id)}">
-          <div><div class="nome-s">${esc(s.nome)}</div><div class="sub-s">${s.ativo ? '' : 'Oculto no site. '}${s.a_partir ? 'Mostra "a partir de". ' : ''}${s.duracao_min ? `${s.duracao_min} min` : ''}</div></div>
-          <div class="preco-rapido"><span class="pref">R$</span><input inputmode="decimal" aria-label="Preço de ${esc(s.nome)}" value="${esc(valorInput(s.preco))}" placeholder="sob consulta" data-preco="${esc(s.id)}"></div>
+          <div><div class="nome-s">${esc(s.nome)}</div><div class="sub-s">${s.ativo ? '' : 'Oculto no site. '}${s.a_partir ? 'Mostra "a partir de". ' : ''}${s.preco_credito !== null ? `Crédito: R$ ${esc(valorInput(s.preco_credito))}. ` : ''}${s.pagamento_obs ? `${esc(s.pagamento_obs)}. ` : ''}${s.duracao_min ? `${s.duracao_min} min` : ''}</div></div>
+          <div class="preco-rapido"><span class="pref">À vista R$</span><input inputmode="decimal" aria-label="Preço à vista de ${esc(s.nome)}" value="${esc(valorInput(s.preco))}" placeholder="sob consulta" data-preco="${esc(s.id)}"></div>
           <div class="acoes-linha">
             <button class="ico-btn salvar" type="button" data-salvar-preco="${esc(s.id)}" hidden>Salvar</button>
             <button class="ico-btn" type="button" data-editar="${esc(s.id)}" aria-label="Editar ${esc(s.nome)}">${ico('i-lapis')}</button>
@@ -435,7 +435,11 @@ function editarServico(s) {
       <div><label class="rotulo" for="e-cat">Categoria</label><input class="entrada" id="e-cat" name="categoria" required maxlength="60" list="lista-cats" value="${esc(s?.categoria)}"><datalist id="lista-cats">${cats.map((c) => `<option value="${esc(c)}">`).join('')}</datalist></div>
       <div><label class="rotulo" for="e-desc">Descrição</label><textarea class="entrada" id="e-desc" name="descricao" maxlength="400">${esc(s?.descricao)}</textarea></div>
       <div class="duas">
-        <div><label class="rotulo" for="e-preco">Preço (R$)</label><input class="entrada" id="e-preco" name="preco" inputmode="decimal" placeholder="vazio = sob consulta" value="${esc(valorInput(s?.preco))}"></div>
+        <div><label class="rotulo" for="e-preco">Preço à vista (R$)</label><input class="entrada" id="e-preco" name="preco" inputmode="decimal" placeholder="vazio = sob consulta" value="${esc(valorInput(s?.preco))}"></div>
+        <div><label class="rotulo" for="e-cred">Preço no crédito (R$)</label><input class="entrada" id="e-cred" name="preco_credito" inputmode="decimal" placeholder="vazio = não mostrar" value="${esc(valorInput(s?.preco_credito))}"></div>
+      </div>
+      <div class="duas">
+        <div><label class="rotulo" for="e-obs">Observação de pagamento</label><input class="entrada" id="e-obs" name="pagamento_obs" maxlength="120" placeholder="Ex.: 4x de R$ 157,90 no cartão" value="${esc(s?.pagamento_obs)}"></div>
         <div><label class="rotulo" for="e-dur">Duração (minutos)</label><input class="entrada" id="e-dur" name="duracao_min" type="number" min="5" max="720" value="${esc(s?.duracao_min ?? '')}"></div>
       </div>
       <div class="duas">
@@ -447,9 +451,11 @@ function editarServico(s) {
     <div class="rodape-ed"><button class="btn btn-linha" type="button" data-fechar>Cancelar</button><button class="btn btn-cheio" type="submit">Salvar serviço</button></div>
   </form>`, async (fd) => {
     const precoTxt = String(fd.get('preco') || '').trim();
+    const credTxt = String(fd.get('preco_credito') || '').trim();
     const body = {
       id: s?.id, nome: fd.get('nome'), categoria: fd.get('categoria'), descricao: fd.get('descricao'),
       preco: precoTxt === '' ? null : precoTxt.replace(/\./g, '').replace(',', '.'),
+      preco_credito: credTxt === '' ? null : credTxt.replace(/\./g, '').replace(',', '.'), pagamento_obs: fd.get('pagamento_obs') || '',
       duracao_min: fd.get('duracao_min'), a_partir: fd.get('a_partir') === 'on', ativo: fd.get('ativo') === 'on', ordem: fd.get('ordem') || 0,
     };
     await api('servicos', { method: s ? 'PUT' : 'POST', body });

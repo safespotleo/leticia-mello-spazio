@@ -20,6 +20,23 @@ export function precoTexto(s) {
   return (s.a_partir ? 'a partir de ' : '') + brl.format(s.preco);
 }
 
+/** Linha do crédito: "R$ 155 no crédito", "à vista ou no crédito" ou a observação cadastrada. */
+export function creditoTexto(s) {
+  if (s.preco === null || s.preco === undefined) return '';
+  const partes = [];
+  if (s.preco_credito !== null && s.preco_credito !== undefined) {
+    partes.push(Number(s.preco_credito) === Number(s.preco) ? 'mesmo valor no crédito' : `${brl.format(s.preco_credito)} no crédito`);
+  }
+  if (s.pagamento_obs) partes.push(s.pagamento_obs);
+  return partes.join(', ');
+}
+
+export function precoCompleto(s) {
+  if (s.preco === null || s.preco === undefined) return 'sob consulta';
+  const c = creditoTexto(s);
+  return `${precoTexto(s)} à vista${c ? ` (${c})` : ''}`;
+}
+
 function casa(token, kw) {
   if (token === kw) return true;
   if (kw.length >= 4 && token.startsWith(kw)) return true;
@@ -104,7 +121,7 @@ export function criarMotor(dados) {
     let catAtual = null;
     for (const s of lista) {
       if (s.categoria !== catAtual) { catAtual = s.categoria; itens.push({ cat: s.categoria }); }
-      itens.push({ nome: s.nome, valor: precoTexto(s) });
+      itens.push({ nome: s.nome, valor: precoTexto(s), sub: creditoTexto(s) });
     }
     return itens;
   }
@@ -112,7 +129,7 @@ export function criarMotor(dados) {
   function cartaoServico(lista) {
     if (lista.length === 1) {
       const s = lista[0];
-      const partes = [{ tipo: 'texto', valor: `${s.nome}: ${precoTexto(s)}${s.duracao_min ? `, cerca de ${duracao(s.duracao_min)}` : ''}.` }];
+      const partes = [{ tipo: 'texto', valor: `${s.nome}: ${precoCompleto(s)}${s.duracao_min ? `, cerca de ${duracao(s.duracao_min)}` : ''}.` }];
       if (s.descricao) partes.push({ tipo: 'texto', valor: s.descricao });
       partes.push({ tipo: 'acoes', itens: [
         { rotulo: 'Agendar este', rota: `/agendar?servico=${s.id}`, cheia: true, icone: 'i-calendario' },
@@ -122,7 +139,7 @@ export function criarMotor(dados) {
     }
     return [
       { tipo: 'texto', valor: 'Encontrei estes serviços:' },
-      { tipo: 'tabela', itens: lista.map((s) => ({ nome: s.nome, valor: precoTexto(s) })) },
+      { tipo: 'tabela', itens: lista.map((s) => ({ nome: s.nome, valor: precoTexto(s), sub: creditoTexto(s) })) },
       { tipo: 'acoes', itens: [{ rotulo: 'Agendar pelo site', rota: '/agendar', cheia: true, icone: 'i-calendario' }] },
     ];
   }

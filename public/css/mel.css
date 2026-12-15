@@ -81,7 +81,8 @@
 .msg .tabela li { display: flex; justify-content: space-between; gap: 0.8rem; padding: 0.4rem 0; border-top: 1px solid var(--linha); font-size: 0.88rem; }
 .msg .tabela li:first-child { border-top: 0; }
 .msg .tabela .cat { font-weight: 500; color: var(--marrom); padding-top: 0.6rem; border-top: 0; }
-.msg .tabela b { font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.msg .tabela b { font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; text-align: right; }
+.msg .tabela b small { display: block; font-weight: 400; font-size: 0.78rem; color: var(--texto-suave); white-space: normal; max-width: 15ch; margin-left: auto; }
 
 .digitando { align-self: flex-start; display: inline-flex; gap: 4px; padding: 0.85rem 1rem; background: var(--branco); border: 1px solid var(--linha); border-radius: 18px 18px 18px 6px; }
 .digitando span { width: 6px; height: 6px; border-radius: 50%; background: var(--taupe); animation: pulsa 1s ease-in-out infinite; }

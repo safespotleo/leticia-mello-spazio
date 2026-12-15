@@ -1,6 +1,6 @@
 import { rodarIntro } from './intro.js';
 import { montarMel } from './mel-widget.js';
-import { precoTexto, duracao } from './mel-motor.js';
+import { precoTexto, creditoTexto, duracao } from './mel-motor.js';
 import { paginasLegais } from './legal.js';
 
 /* ------------------------------------------------------------------ */
@@ -70,8 +70,8 @@ const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL',
 /* páginas                                                             */
 /* ------------------------------------------------------------------ */
 const ESPELHOS = [
-  { foto: 'micro-sobrancelha', foco: '76% 38%', nome: 'Micropigmentação', det: 'Sobrancelhas, lábios e remoção a laser', ancora: 'micropigmentacao', alt: 'Letícia fazendo micropigmentação de sobrancelha' },
-  { foto: 'penteado-trancas', foco: '50% 22%', nome: 'Hair', det: 'Penteados, tranças e escova', ancora: 'hair', alt: 'Penteado com tranças laterais e cabelo liso' },
+  { foto: 'micro-sobrancelha', foco: '76% 38%', nome: 'Micropigmentação', det: 'Fio a fio e remoção a laser', ancora: 'micropigmentacao', alt: 'Letícia fazendo micropigmentação de sobrancelha' },
+  { foto: 'penteado-trancas', foco: '50% 22%', nome: 'Hair', det: 'Corte, coloração, mechas e penteados', ancora: 'hair', alt: 'Penteado com tranças laterais e cabelo liso' },
   { foto: 'make-sorriso', foco: '50% 30%', nome: 'Make-up', det: 'Social, eventos e noivas', ancora: 'make-up', alt: 'Cliente sorrindo com maquiagem luminosa' },
 ];
 
@@ -145,7 +145,7 @@ function vHome() {
     <div class="contem">
       <div class="cabeca">
         <h2 id="t-serv">O que fazemos</h2>
-        <p>Valores de referência, atualizados pela própria Letícia. Escolha uma área para ver todos os serviços.</p>
+        <p>Valores à vista, atualizados pela própria Letícia. Escolha uma área para ver todos os serviços, com o valor no crédito.</p>
       </div>
       ${cats.length ? `<ul class="lista-cat">
         ${cats.map((c) => `<li><a href="/servicos#${c.slug}" data-link data-previa="/img/${fotoCat(c.nome)}-sm.webp">
@@ -249,13 +249,13 @@ function vServicos() {
             ${s.descricao ? `<p class="desc">${esc(s.descricao)}</p>` : ''}
             ${s.duracao_min ? `<p class="meta"><span>${ico('i-relogio')}cerca de ${esc(duracao(s.duracao_min))}</span></p>` : ''}
           </div>
-          <div class="valor">${s.preco === null ? '<span class="consulta">Sob consulta</span>' : `${s.a_partir ? '<small>a partir de</small>' : ''}<b>${esc(brl.format(s.preco))}</b>`}</div>
+          <div class="valor">${s.preco === null ? '<span class="consulta">Sob consulta</span>' : `${s.a_partir ? '<small>a partir de</small>' : ''}<b>${esc(brl.format(s.preco))}</b><small class="forma">à vista</small>${creditoTexto(s) ? `<small class="credito">${esc(creditoTexto(s))}</small>` : ''}`}</div>
           <a class="link-seta agendar-este" href="/agendar?servico=${esc(s.id)}" data-link>Agendar este${ico('i-seta')}</a>
         </li>`).join('')}
       </ul>
     </div>
   </section>`).join('')}
-  <div class="contem"><p class="aviso-precos">Valores de referência. Alguns serviços podem variar conforme a avaliação, o comprimento do cabelo ou a técnica escolhida; o valor final é confirmado antes do atendimento.</p></div>
+  <div class="contem"><p class="aviso-precos">Valores à vista (Pix ou dinheiro), com o valor no crédito logo abaixo quando é diferente. Serviços "a partir de" variam conforme a avaliação, o comprimento do cabelo ou a técnica escolhida; o valor final é confirmado antes do atendimento.</p></div>
   <div class="secao fecho"><div class="contem">
     <h2>Ficou com alguma dúvida?</h2>
     <p>A Mel responde na hora aqui no site, ou fale com a Letícia pelo WhatsApp.</p>
@@ -528,7 +528,7 @@ async function ligarAgendar() {
   const atualizar = () => {
     const s = servicoAtual();
     $('#r-servico').textContent = campos.servico.value || 'A escolher';
-    $('#r-valor').textContent = s ? precoTexto(s) : '–';
+    $('#r-valor').textContent = s ? `${precoTexto(s)} à vista` : '–';
     $('#r-sinal').textContent = s ? brl.format(sinalDe(s.preco)) : '–';
     $('#r-resto').textContent = s ? `${s.a_partir ? 'a partir de ' : ''}${brl.format(Math.max(0, s.preco - sinalDe(s.preco)))}` : '–';
     $('#r-data').textContent = dataExtenso(campos.data.value) || 'A escolher';

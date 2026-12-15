@@ -40,7 +40,7 @@ body.adm { background: var(--nevoa); min-height: 100dvh; }
 .cat-titulo { font-family: var(--serif); font-size: 1.5rem; color: var(--marrom); margin: 1.75rem 0 0.6rem; }
 .cat-titulo:first-of-type { margin-top: 0; }
 .linhas { list-style: none; margin: 0; padding: 0; background: var(--branco); border: 1px solid var(--linha); border-radius: 18px; overflow: hidden; }
-.linha { display: grid; grid-template-columns: minmax(0, 1fr) 190px auto; gap: 1rem; align-items: center; padding: 0.85rem 1rem; border-top: 1px solid var(--linha); }
+.linha { display: grid; grid-template-columns: minmax(0, 1fr) 230px auto; gap: 1rem; align-items: center; padding: 0.85rem 1rem; border-top: 1px solid var(--linha); }
 .linha:first-child { border-top: 0; }
 .linha.inativo .nome-s { color: var(--texto-suave); text-decoration: line-through; text-decoration-thickness: 1px; }
 .nome-s { font-weight: 500; }

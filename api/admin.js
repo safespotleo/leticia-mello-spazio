@@ -103,7 +103,9 @@ function lerServico(b) {
     categoria: texto(b.categoria, 'Categoria', 1, 60),
     nome: texto(b.nome, 'Nome do serviço', 1, 100),
     descricao: texto(b.descricao, 'Descrição', 0, 400, { multilinha: true }),
-    preco: dinheiro(b.preco, 'Preço'),
+    preco: dinheiro(b.preco, 'Preço à vista'),
+    preco_credito: dinheiro(b.preco_credito, 'Preço no crédito'),
+    pagamento_obs: texto(b.pagamento_obs, 'Observação de pagamento', 0, 120),
     a_partir: booleano(b.a_partir),
     duracao_min: inteiro(b.duracao_min, 'Duração (min)', 5, 720, { opcional: true }),
     ativo: b.ativo === undefined ? true : booleano(b.ativo),
@@ -114,13 +116,13 @@ function lerServico(b) {
 async function servicos(sql, req, res, q) {
   if (req.method === 'GET') {
     const rows = await sql`select * from servicos order by ordem, nome`;
-    return json(res, 200, { servicos: rows.map((s) => ({ ...s, preco: s.preco === null ? null : Number(s.preco) })) });
+    return json(res, 200, { servicos: rows.map((s) => ({ ...s, preco: s.preco === null ? null : Number(s.preco), preco_credito: s.preco_credito === null ? null : Number(s.preco_credito) })) });
   }
   if (req.method === 'POST') {
     const s = lerServico(corpo(req));
     const r = await sql`
-      insert into servicos (categoria, nome, descricao, preco, a_partir, duracao_min, ativo, ordem)
-      values (${s.categoria}, ${s.nome}, ${s.descricao}, ${s.preco}, ${s.a_partir}, ${s.duracao_min}, ${s.ativo}, ${s.ordem})
+      insert into servicos (categoria, nome, descricao, preco, preco_credito, pagamento_obs, a_partir, duracao_min, ativo, ordem)
+      values (${s.categoria}, ${s.nome}, ${s.descricao}, ${s.preco}, ${s.preco_credito}, ${s.pagamento_obs}, ${s.a_partir}, ${s.duracao_min}, ${s.ativo}, ${s.ordem})
       returning id`;
     return json(res, 201, { ok: true, id: r[0].id });
   }
@@ -129,7 +131,7 @@ async function servicos(sql, req, res, q) {
     const id = uuid(b.id);
     const s = lerServico(b);
     const r = await sql`
-      update servicos set categoria=${s.categoria}, nome=${s.nome}, descricao=${s.descricao}, preco=${s.preco},
+      update servicos set categoria=${s.categoria}, nome=${s.nome}, descricao=${s.descricao}, preco=${s.preco}, preco_credito=${s.preco_credito}, pagamento_obs=${s.pagamento_obs},
         a_partir=${s.a_partir}, duracao_min=${s.duracao_min}, ativo=${s.ativo}, ordem=${s.ordem}, atualizado_em=now()
       where id=${id} returning id`;
     if (!r.length) return erro(res, 404, 'Serviço não encontrado.');

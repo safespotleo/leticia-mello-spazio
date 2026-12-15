@@ -359,6 +359,8 @@ main.entrando { animation: entra-view 420ms var(--ease-out) both; }
 .item-servico .valor small { display: block; font-size: 0.82rem; color: var(--texto-suave); }
 .item-servico .valor b { font-family: var(--serif); font-weight: 400; font-size: 1.9rem; color: var(--marrom); line-height: 1; white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
 .item-servico .valor .consulta { font-family: var(--serif); font-size: 1.35rem; color: var(--marrom); }
+.item-servico .valor .forma { margin-top: 0.25rem; }
+.item-servico .valor .credito { margin-top: 0.15rem; color: var(--texto); max-width: 22ch; margin-left: auto; line-height: 1.35; }
 .item-servico .agendar-este { grid-column: 1 / -1; justify-self: start; font-size: 0.95rem; }
 .aviso-precos { margin-top: 2rem; font-size: 0.92rem; color: var(--texto-suave); }
 @media (max-width: 860px) {

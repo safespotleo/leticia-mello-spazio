@@ -16,7 +16,7 @@ export default async function handler(req, res) {
     }
 
     const [servicos, respostas, config] = await Promise.all([
-      sql`select id, categoria, nome, descricao, preco, a_partir, duracao_min
+      sql`select id, categoria, nome, descricao, preco, preco_credito, pagamento_obs, a_partir, duracao_min
           from servicos order by ordem, nome`,
       sql`select id, titulo, palavras, resposta, botao_rapido
           from robo_respostas order by ordem, titulo`,
@@ -30,7 +30,7 @@ export default async function handler(req, res) {
       res,
       200,
       {
-        servicos: servicos.map((s) => ({ ...s, preco: s.preco === null ? null : Number(s.preco) })),
+        servicos: servicos.map((s) => ({ ...s, preco: s.preco === null ? null : Number(s.preco), preco_credito: s.preco_credito === null ? null : Number(s.preco_credito) })),
         robo: {
           nome: cfg.robo_nome || 'Mel',
           saudacao: cfg.robo_saudacao || '',
