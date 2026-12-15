@@ -7,8 +7,7 @@ export default async function handler(req, res) {
     res.setHeader('Allow', 'GET');
     return erro(res, 405, 'Método não permitido.');
   }
-  // Sem parâmetros: impede que alguém fure o cache da CDN com ?x=1, ?x=2...
-  if (String(req.url || '').includes('?')) return erro(res, 400, 'Parâmetros não aceitos.');
+  // Parâmetros são ignorados; quem tentar furar o cache da CDN com ?x=1, ?x=2... esbarra no limite por IP abaixo.
 
   try {
     const sql = dbPublico();
