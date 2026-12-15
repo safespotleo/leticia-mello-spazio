@@ -18,17 +18,18 @@ export const paginasLegais = {
 
       <h2>Quais dados coletamos e por quê</h2>
       <ul>
-        <li><strong>Pedido de agendamento:</strong> nome, WhatsApp, serviço, dia, horário e a observação que você escrever. Usamos só para responder e confirmar o seu horário. Base legal: procedimentos preliminares a um contrato a seu pedido (art. 7º, V) e o seu consentimento (art. 7º, I).</li>
+        <li><strong>Pedido de agendamento:</strong> nome, WhatsApp, serviço, dia, horário e a observação que você escrever. Usamos para confirmar o seu horário, inclusive com uma mensagem automática no WhatsApp quando a Letícia confirma, e para manter o histórico dos seus atendimentos. Base legal: execução de contrato e procedimentos preliminares a seu pedido (art. 7º, V) e o seu consentimento (art. 7º, I).</li>
+        <li><strong>Comprovante do sinal:</strong> a imagem ou PDF do Pix que você anexa. Ele pode mostrar seu nome, banco e valor pago, e serve só para conferir o pagamento. Fica guardado em área restrita, que só a Letícia acessa com senha. Base legal: execução de contrato (art. 7º, V) e exercício regular de direitos (art. 7º, VI).</li>
         <li><strong>Segurança do site:</strong> uma versão embaralhada (hash) do endereço de internet de quem usa o site, para limitar tentativas abusivas e envio de spam. Não guardamos o endereço em si. Base legal: legítimo interesse (art. 7º, IX).</li>
         <li><strong>Conversa com a Mel:</strong> a assistente virtual responde dentro do seu próprio navegador. O que você escreve para ela não é enviado aos nossos servidores e é apagado quando você fecha a aba.</li>
       </ul>
       <p>Não pedimos CPF, documentos ou dados de pagamento pelo site, e não vendemos nem compartilhamos dados para publicidade.</p>
 
       <h2>Com quem os dados são compartilhados</h2>
-      <p>Usamos fornecedores que guardam os dados em nosso nome, com contrato e medidas de segurança: a Vercel (hospedagem do site) e a Neon (banco de dados). Eles podem processar dados fora do Brasil, em países com proteção adequada ou com cláusulas contratuais previstas no art. 33 da LGPD. Ao clicar em links para WhatsApp, Instagram, Google Maps, Waze ou Uber, você passa a seguir a política de privacidade de cada uma dessas empresas.</p>
+      <p>Usamos fornecedores que guardam ou transmitem os dados em nosso nome, com medidas de segurança: a Vercel (hospedagem do site), a Neon (banco de dados) e o WhatsApp (envio da mensagem de confirmação). Eles podem processar dados fora do Brasil, em países com proteção adequada ou com cláusulas contratuais previstas no art. 33 da LGPD. Ao clicar em links para WhatsApp, Instagram, Google Maps, Waze ou Uber, você passa a seguir a política de privacidade de cada uma dessas empresas.</p>
 
       <h2>Por quanto tempo guardamos</h2>
-      <p>Pedidos de agendamento são apagados automaticamente 12 meses depois de enviados, ou antes, se você pedir. Registros de segurança são apagados em até 24 horas.</p>
+      <p>Comprovantes são apagados automaticamente 90 dias depois da data do atendimento. Pedidos e histórico de atendimentos são apagados 12 meses depois de enviados, ou antes, se você pedir. Registros de segurança são apagados em até 24 horas.</p>
 
       <h2>Seus direitos</h2>
       <p>Você pode, a qualquer momento e sem custo: confirmar se tratamos seus dados, acessá-los, corrigi-los, pedir que sejam apagados, revogar o consentimento, pedir a portabilidade e saber com quem foram compartilhados (art. 18 da LGPD). Basta pedir ${contato(d, esc)}. Respondemos em até 15 dias. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD), em gov.br/anpd.</p>
@@ -50,8 +51,8 @@ export const paginasLegais = {
     <section class="legal"><div class="contem">
       <h2>Sobre o site</h2>
       <p>Este site é de ${idEmpresa(d, esc)}, e serve para apresentar os serviços, mostrar valores de referência, explicar como chegar e receber pedidos de agendamento.</p>
-      <h2>Pedidos de agendamento</h2>
-      <p>Enviar um pedido pelo site não garante o horário. O agendamento só vale depois de confirmado pela Letícia pelo WhatsApp. Informe dados verdadeiros: pedidos com dados falsos ou repetidos podem ser descartados.</p>
+      <h2>Pedidos de agendamento e sinal</h2>
+      <p>Para pedir um horário pelo site é preciso pagar, por Pix, um sinal de parte do valor do serviço (o percentual aparece na página de agendamento) e anexar o comprovante. O sinal é descontado do valor no dia. O agendamento só vale depois que a Letícia confere o pagamento e confirma pelo WhatsApp. Se o horário não puder ser atendido, o sinal é devolvido integralmente. Informe dados verdadeiros: pedidos com dados falsos ou comprovantes que não correspondam a um pagamento real são cancelados.</p>
       <h2>Valores</h2>
       <p>Os valores mostrados são de referência e podem mudar sem aviso. Alguns serviços dependem de avaliação (por exemplo, micropigmentação, remoção a laser, comprimento do cabelo e pacotes de noiva). O valor final é sempre combinado antes do atendimento.</p>
       <h2>Assistente virtual</h2>
@@ -94,11 +95,11 @@ export const paginasLegais = {
       <h2>Remarcar ou cancelar</h2>
       <p>Pedimos aviso com pelo menos 24 horas de antecedência, ${contato(d, esc)}. Assim o horário pode ser oferecido a outra cliente. Atrasos acima de 15 minutos podem exigir remarcação para não prejudicar a agenda seguinte.</p>
       <h2>Sinal de reserva</h2>
-      <p>Alguns serviços, como Dia da Noiva e micropigmentação, podem pedir um sinal para reservar a data. Nesses casos:</p>
+      <p>Os agendamentos feitos pelo site pedem um sinal pago por Pix, com o percentual mostrado na página de agendamento, que é descontado do valor do serviço no dia. Pacotes combinados pelo WhatsApp, como o Dia da Noiva, também podem pedir sinal. Em todos os casos:</p>
       <ul>
         <li>cancelamento com 48 horas ou mais de antecedência: o sinal é devolvido integralmente ou vira crédito, você escolhe;</li>
         <li>cancelamento com menos de 48 horas ou falta sem aviso: o sinal pode ficar retido para cobrir o horário reservado;</li>
-        <li>se o cancelamento partir do salão, o sinal é sempre devolvido integralmente.</li>
+        <li>se o cancelamento partir do salão, ou se o horário pedido não puder ser confirmado, o sinal é sempre devolvido integralmente.</li>
       </ul>
       <h2>Direito de arrependimento</h2>
       <p>Quando um serviço for contratado e pago à distância (por exemplo, por WhatsApp ou Pix), você pode desistir em até 7 dias da contratação e receber o valor de volta, conforme o art. 49 do Código de Defesa do Consumidor, desde que o serviço ainda não tenha sido realizado.</p>

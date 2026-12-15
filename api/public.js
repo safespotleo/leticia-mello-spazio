@@ -1,6 +1,6 @@
 import { dbPublico, json, erro, ipHash, limitar, falhaInterna } from './_lib/core.js';
 
-const CHAVES_SALAO = ['whatsapp', 'instagram', 'endereco', 'horario', 'cnpj'];
+const CHAVES_SALAO = ['whatsapp', 'instagram', 'endereco', 'horario', 'cnpj', 'pix_chave', 'pix_nome', 'pix_cidade', 'sinal_percentual'];
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {

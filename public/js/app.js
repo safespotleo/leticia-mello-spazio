@@ -321,83 +321,140 @@ function formatarFone(n) {
 }
 
 const HORARIOS = (() => { const h = []; for (let m = 480; m <= 1140; m += 30) h.push(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`); return h; })();
-const AVALIACAO = 'Avaliação (ainda não sei o serviço)';
 const dataLocal = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const DDDS = new Set([11,12,13,14,15,16,17,18,19,21,22,24,27,28,31,32,33,34,35,37,38,41,42,43,44,45,46,47,48,49,51,53,54,55,61,62,63,64,65,66,67,68,69,71,73,74,75,77,79,81,82,83,84,85,86,87,88,89,91,92,93,94,95,96,97,98,99]);
+function erroCelular(v) {
+  const d = String(v || '').replace(/\D/g, '');
+  if (d.length !== 11) return 'Digite DDD + celular com 9 dígitos, ex.: (43) 99607-1424.';
+  if (!DDDS.has(Number(d.slice(0, 2)))) return `O DDD ${d.slice(0, 2)} não existe. Confira o número.`;
+  if (d[2] !== '9') return 'Informe um celular: depois do DDD ele começa com 9.';
+  if (/^(\d)\1+$/.test(d.slice(3))) return 'Esse número não parece real. Confira.';
+  return '';
+}
+const pctSinal = () => Math.min(100, Math.max(0, Number(dados.salao.sinal_percentual ?? 30) || 0));
+const sinalDe = (preco) => Math.round(preco * pctSinal()) / 100;
 
 function vAgendar() {
   const cats = categorias();
   const hoje = new Date();
   const max = new Date(); max.setDate(max.getDate() + 120);
   const pre = new URLSearchParams(location.search).get('servico');
-  const preNome = dados.servicos.find((s) => s.id === pre)?.nome;
+  const preNome = dados.servicos.find((s) => s.id === pre && s.preco !== null)?.nome;
+  const pct = pctSinal();
+  const temPix = !!dados.salao.pix_chave;
   return `
   <section class="pagina-topo">
     <div class="contem">
       <h1>Agendamento</h1>
-      <p>Escolha o serviço, o dia e o horário que você prefere. A Letícia confere a agenda e confirma com você pelo WhatsApp.</p>
+      <p>Escolha o serviço, o dia e o horário. Para reservar, pague o sinal de ${pct}% pelo Pix e anexe o comprovante: a Letícia confere e confirma com você pelo WhatsApp.</p>
     </div>
   </section>
   <section class="agenda">
     <div class="contem">
       <div id="area-form">
         <form class="form" id="form-agenda" novalidate>
-          <div id="form-erro" class="form-erro" role="alert" hidden></div>
-          <div>
-            <label class="rotulo" for="f-servico">Serviço</label>
-            <select class="entrada" id="f-servico" name="servico" required aria-describedby="e-servico">
-              <option value="">Escolha um serviço</option>
-              ${cats.map((c) => `<optgroup label="${esc(c.nome)}">${c.itens.map((s) => `<option value="${esc(s.nome)}" ${s.nome === preNome ? 'selected' : ''}>${esc(s.nome)} (${esc(precoTexto(s))})</option>`).join('')}</optgroup>`).join('')}
-              <option value="${esc(AVALIACAO)}">${esc(AVALIACAO)}</option>
-            </select>
-            <p class="erro-campo" id="e-servico" hidden></p>
-          </div>
-          <div>
-            <label class="rotulo" for="f-data">Dia</label>
-            <input class="entrada" type="date" id="f-data" name="data" required min="${dataLocal(hoje)}" max="${dataLocal(max)}" aria-describedby="d-data e-data">
-            <p class="dica" id="d-data">Atendemos de segunda a sábado.</p>
-            <p class="erro-campo" id="e-data" hidden></p>
-          </div>
-          <fieldset aria-describedby="e-horario">
-            <legend>Horário de preferência</legend>
-            <div class="horarios">
-              ${HORARIOS.map((h) => `<label><input type="radio" name="horario" value="${h}"><span>${h}</span></label>`).join('')}
-            </div>
-            <p class="erro-campo" id="e-horario" hidden></p>
-          </fieldset>
-          <div class="duas">
+          <div id="form-erro" class="form-erro" role="alert" tabindex="-1" hidden></div>
+
+          <section class="passo" aria-labelledby="p1">
+            <h2 class="passo-titulo" id="p1"><span class="passo-num" aria-hidden="true">1</span>Serviço e horário</h2>
             <div>
-              <label class="rotulo" for="f-nome">Seu nome</label>
+              <label class="rotulo" for="f-servico">Serviço</label>
+              <select class="entrada" id="f-servico" name="servico" required aria-describedby="e-servico">
+                <option value="">Escolha um serviço</option>
+                ${cats.map((c) => `<optgroup label="${esc(c.nome)}">${c.itens.map((s) => s.preco === null
+                  ? `<option value="" disabled>${esc(s.nome)} (sob consulta, agende pelo WhatsApp)</option>`
+                  : `<option value="${esc(s.nome)}" ${s.nome === preNome ? 'selected' : ''}>${esc(s.nome)} (${esc(precoTexto(s))})</option>`).join('')}</optgroup>`).join('')}
+              </select>
+              <p class="erro-campo" id="e-servico" hidden></p>
+            </div>
+            <div>
+              <label class="rotulo" for="f-data">Dia</label>
+              <input class="entrada" type="date" id="f-data" name="data" required min="${dataLocal(hoje)}" max="${dataLocal(max)}" aria-describedby="d-data e-data">
+              <p class="dica" id="d-data">Atendemos de segunda a sábado.</p>
+              <p class="erro-campo" id="e-data" hidden></p>
+            </div>
+            <fieldset aria-describedby="e-horario">
+              <legend>Horário de preferência</legend>
+              <div class="horarios">
+                ${HORARIOS.map((h) => `<label><input type="radio" name="horario" value="${h}"><span>${h}</span></label>`).join('')}
+              </div>
+              <p class="erro-campo" id="e-horario" hidden></p>
+            </fieldset>
+          </section>
+
+          <section class="passo" aria-labelledby="p2">
+            <h2 class="passo-titulo" id="p2"><span class="passo-num" aria-hidden="true">2</span>Seus dados</h2>
+            <div>
+              <label class="rotulo" for="f-nome">Nome completo</label>
               <input class="entrada" id="f-nome" name="nome" autocomplete="name" maxlength="80" required aria-describedby="e-nome">
               <p class="erro-campo" id="e-nome" hidden></p>
             </div>
-            <div>
-              <label class="rotulo" for="f-whats">WhatsApp com DDD</label>
-              <input class="entrada" id="f-whats" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(43) 99999-9999" maxlength="16" required aria-describedby="e-whats">
-              <p class="erro-campo" id="e-whats" hidden></p>
+            <div class="duas">
+              <div>
+                <label class="rotulo" for="f-whats">WhatsApp com DDD</label>
+                <input class="entrada" id="f-whats" name="whatsapp" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="(43) 99999-9999" maxlength="16" required aria-describedby="d-whats e-whats">
+                <p class="erro-campo" id="e-whats" hidden></p>
+              </div>
+              <div>
+                <label class="rotulo" for="f-whats2">Confirme o WhatsApp</label>
+                <input class="entrada" id="f-whats2" name="whatsapp_confirma" type="tel" inputmode="numeric" autocomplete="off" placeholder="(43) 99999-9999" maxlength="16" required aria-describedby="e-whats2">
+                <p class="erro-campo" id="e-whats2" hidden></p>
+              </div>
             </div>
-          </div>
-          <div>
-            <label class="rotulo" for="f-obs">Observação <span class="dica">(opcional)</span></label>
-            <textarea class="entrada" id="f-obs" name="observacao" maxlength="500" placeholder="Ex.: é para um casamento no sábado, tenho alergia a algum produto..."></textarea>
-          </div>
+            <p class="dica" id="d-whats">É por esse número que você recebe a confirmação do horário.</p>
+            <div>
+              <label class="rotulo" for="f-obs">Observação <span class="dica">(opcional)</span></label>
+              <textarea class="entrada" id="f-obs" name="observacao" maxlength="500" placeholder="Ex.: é para um casamento no sábado, tenho alergia a algum produto..."></textarea>
+            </div>
+          </section>
+
+          <section class="passo" aria-labelledby="p3">
+            <h2 class="passo-titulo" id="p3"><span class="passo-num" aria-hidden="true">3</span>Sinal de ${pct}% pelo Pix</h2>
+            ${temPix ? `
+            <div class="pix" id="pix">
+              <div class="pix-qr" id="pix-qr" aria-hidden="true"><span>Escolha o serviço para gerar o Pix</span></div>
+              <div class="pix-info">
+                <p class="pix-valor"><span id="pix-rotulo">Valor do sinal</span><b id="pix-valor">–</b></p>
+                <dl class="pix-dados">
+                  <div><dt>Chave Pix</dt><dd id="pix-chave">${esc(dados.salao.pix_chave)}</dd></div>
+                  <div><dt>Recebedor</dt><dd>${esc(dados.salao.pix_nome)}</dd></div>
+                </dl>
+                <button class="btn btn-linha copiar" type="button" id="pix-copiar" disabled>Copiar código Pix</button>
+                <p class="dica">Abra o app do banco, escolha Pix copia e cola (ou leia o QR) e pague o valor do sinal.</p>
+              </div>
+            </div>` : `<p class="form-erro">O pagamento por Pix está indisponível no momento. <a href="${esc(whats('Oi, Letícia! Quero agendar um horário.'))}" target="_blank" rel="noopener noreferrer">Agende pelo WhatsApp</a>.</p>`}
+            <div>
+              <span class="rotulo" id="r-anexo">Comprovante do Pix</span>
+              <label class="anexo" id="anexo" for="f-comp">
+                <input type="file" id="f-comp" accept="image/jpeg,image/png,image/webp,image/heic,application/pdf" aria-labelledby="r-anexo" aria-describedby="d-comp e-comp">
+                <span class="anexo-vazio">${ico('i-anexo')}<strong>Toque para anexar o comprovante</strong><span>Foto ou print (JPG, PNG) ou PDF, até 2,5 MB</span></span>
+                <span class="anexo-cheio" hidden><img id="comp-prev" alt="Prévia do comprovante" hidden><span class="anexo-nome" id="comp-nome"></span><button class="btn-texto" type="button" id="comp-trocar">Trocar arquivo</button></span>
+              </label>
+              <p class="dica" id="d-comp">O comprovante fica guardado com segurança e só a Letícia vê.</p>
+              <p class="erro-campo" id="e-comp" hidden></p>
+            </div>
+          </section>
+
           <div class="armadilha" aria-hidden="true"><label for="f-site">Deixe em branco</label><input id="f-site" name="site" tabindex="-1" autocomplete="off"></div>
           <div>
             <label class="consent"><input type="checkbox" id="f-consent" name="consentimento" aria-describedby="e-consent">
-              <span>Concordo que a Letícia Mello Spazio Beauty use meu nome e WhatsApp para responder este pedido, conforme a <a href="/privacidade" data-link>política de privacidade</a>.</span></label>
+              <span>Concordo que a Letícia Mello Spazio Beauty use meus dados e o comprovante para confirmar este horário e me responder pelo WhatsApp, conforme a <a href="/privacidade" data-link>política de privacidade</a> e a <a href="/cancelamento-e-reembolso" data-link>política de cancelamento</a>.</span></label>
             <p class="erro-campo" id="e-consent" hidden></p>
           </div>
-          <div><button class="btn btn-cheio" type="submit" id="f-enviar">${ico('i-calendario')}Enviar pedido de horário</button></div>
+          <div><button class="btn btn-cheio" type="submit" id="f-enviar" ${temPix ? '' : 'disabled'}>${ico('i-calendario')}<span>Enviar pedido com comprovante</span></button></div>
         </form>
       </div>
       <aside class="resumo" aria-labelledby="t-resumo">
         <h2 id="t-resumo">Seu pedido</h2>
         <dl>
           <div><dt>Serviço</dt><dd id="r-servico">A escolher</dd></div>
-          <div><dt>Valor</dt><dd id="r-valor">–</dd></div>
           <div><dt>Dia</dt><dd id="r-data">A escolher</dd></div>
           <div><dt>Horário</dt><dd id="r-horario">A escolher</dd></div>
+          <div><dt>Valor</dt><dd id="r-valor">–</dd></div>
+          <div class="destaque"><dt>Sinal agora</dt><dd id="r-sinal">–</dd></div>
+          <div><dt>No dia</dt><dd id="r-resto">–</dd></div>
         </dl>
-        <p class="nota">O pedido não garante o horário: ele é confirmado pela Letícia pelo WhatsApp. Precisa desmarcar? Veja a <a href="/cancelamento-e-reembolso" data-link>política de cancelamento</a>.</p>
+        <p class="nota">O sinal reserva o seu horário e é descontado do valor no dia. Desmarcando com 48 horas de antecedência, ele é devolvido ou vira crédito. Veja a <a href="/cancelamento-e-reembolso" data-link>política de cancelamento</a>.</p>
       </aside>
     </div>
   </section>`;
@@ -410,34 +467,101 @@ function dataExtenso(v) {
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 
-function ligarAgendar() {
+// reduz fotos grandes no próprio celular antes de enviar (mais rápido e leve)
+async function prepararArquivo(file) {
+  if (file.type === 'application/pdf') {
+    if (file.size > 2.5 * 1024 * 1024) throw new Error('O PDF passa de 2,5 MB. Envie uma foto ou print do comprovante.');
+    return { tipo: 'application/pdf', blob: file };
+  }
+  if (!/^image\//.test(file.type) && !/\.(heic|heif)$/i.test(file.name)) throw new Error('Envie uma foto (JPG, PNG) ou PDF.');
+  let bmp;
+  try { bmp = await createImageBitmap(file); } catch { throw new Error('Não conseguimos abrir essa imagem. Tente um print da tela em JPG ou PNG.'); }
+  const escala = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * escala); c.height = Math.round(bmp.height * escala);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  const blob = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.85));
+  if (!blob || blob.size > 2.5 * 1024 * 1024) throw new Error('A imagem ficou grande demais. Tente um print da tela.');
+  return { tipo: 'image/jpeg', blob };
+}
+const paraBase64 = (blob) => new Promise((ok, falhou) => {
+  const r = new FileReader();
+  r.onload = () => ok(String(r.result).split(',')[1]);
+  r.onerror = falhou;
+  r.readAsDataURL(blob);
+});
+
+async function ligarAgendar() {
   const f = $('#form-agenda');
-  if (!f) return;
-  const campos = { servico: $('#f-servico'), data: $('#f-data'), nome: $('#f-nome'), whatsapp: $('#f-whats'), consent: $('#f-consent') };
+  if (!f) return null;
+  const { brCodePix } = await import('./pix.js');
+  let qrLib = null;
+  const campos = { servico: $('#f-servico'), data: $('#f-data'), nome: $('#f-nome'), whatsapp: $('#f-whats'), whatsapp2: $('#f-whats2'), consent: $('#f-consent'), comp: $('#f-comp') };
+  let anexo = null;
+  let urlPrev = null;
   const erro = (id, msg, campo) => {
     const p = $(`#e-${id}`); p.textContent = msg || ''; p.hidden = !msg;
     if (campo) campo.setAttribute('aria-invalid', msg ? 'true' : 'false');
   };
   const horario = () => f.querySelector('input[name=horario]:checked')?.value || '';
+  const servicoAtual = () => dados.servicos.find((x) => x.nome === campos.servico.value && x.preco !== null);
+
+  let ultimoPix = '';
+  const atualizarPix = async () => {
+    const s = servicoAtual();
+    const caixa = $('#pix-qr');
+    if (!caixa) return;
+    const btn = $('#pix-copiar');
+    if (!s) { caixa.innerHTML = '<span>Escolha o serviço para gerar o Pix</span>'; $('#pix-valor').textContent = '–'; btn.disabled = true; ultimoPix = ''; return; }
+    const valor = sinalDe(s.preco);
+    const codigo = brCodePix({ chave: dados.salao.pix_chave, nome: dados.salao.pix_nome, cidade: dados.salao.pix_cidade, valor });
+    $('#pix-valor').textContent = brl.format(valor);
+    $('#pix-rotulo').textContent = `Sinal de ${pctSinal()}% de ${brl.format(s.preco)}`;
+    btn.disabled = false;
+    if (codigo === ultimoPix) return;
+    ultimoPix = codigo;
+    if (!qrLib) qrLib = (await import('/vendor/qrcode.js')).default;
+    const qr = qrLib(0, 'M'); qr.addData(codigo); qr.make();
+    caixa.innerHTML = `<img src="${qr.createDataURL(6, 8)}" alt="QR Code Pix de ${esc(brl.format(valor))}" width="240" height="240">`;
+  };
 
   const atualizar = () => {
-    const nome = campos.servico.value;
-    const s = dados.servicos.find((x) => x.nome === nome);
-    $('#r-servico').textContent = nome || 'A escolher';
-    $('#r-valor').textContent = s ? precoTexto(s) : nome === AVALIACAO ? 'definido na avaliação' : '–';
+    const s = servicoAtual();
+    $('#r-servico').textContent = campos.servico.value || 'A escolher';
+    $('#r-valor').textContent = s ? precoTexto(s) : '–';
+    $('#r-sinal').textContent = s ? brl.format(sinalDe(s.preco)) : '–';
+    $('#r-resto').textContent = s ? `${s.a_partir ? 'a partir de ' : ''}${brl.format(Math.max(0, s.preco - sinalDe(s.preco)))}` : '–';
     $('#r-data').textContent = dataExtenso(campos.data.value) || 'A escolher';
     $('#r-horario').textContent = horario() || 'A escolher';
   };
   f.addEventListener('input', atualizar);
   f.addEventListener('change', atualizar);
-  atualizar();
+  campos.servico.addEventListener('change', atualizarPix);
+  atualizar(); atualizarPix();
 
-  campos.whatsapp.addEventListener('input', () => {
-    const d = campos.whatsapp.value.replace(/\D/g, '').slice(0, 11);
+  $('#pix-copiar')?.addEventListener('click', async () => {
+    const b = $('#pix-copiar');
+    try { await navigator.clipboard.writeText(ultimoPix); b.textContent = 'Código copiado'; }
+    catch { window.prompt('Copie o código Pix:', ultimoPix); }
+    setTimeout(() => { b.textContent = 'Copiar código Pix'; }, 2200);
+  });
+
+  const mascara = (inp) => inp.addEventListener('input', () => {
+    let d = inp.value.replace(/\D/g, '');
+    if (d.length > 11 && d.startsWith('55')) d = d.slice(2);
+    d = d.slice(0, 11);
     let v = d;
     if (d.length > 2) v = `(${d.slice(0, 2)}) ${d.slice(2)}`;
-    if (d.length > 7) v = `(${d.slice(0, 2)}) ${d.slice(2, d.length === 11 ? 7 : 6)}-${d.slice(d.length === 11 ? 7 : 6)}`;
-    campos.whatsapp.value = v;
+    if (d.length > 7) v = `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+    inp.value = v;
+  });
+  mascara(campos.whatsapp); mascara(campos.whatsapp2);
+  campos.whatsapp2.addEventListener('paste', (e) => e.preventDefault()); // confirmação digitada de novo, não colada
+  campos.whatsapp.addEventListener('blur', () => { if (campos.whatsapp.value) erro('whats', erroCelular(campos.whatsapp.value), campos.whatsapp); });
+  campos.whatsapp2.addEventListener('blur', () => {
+    if (!campos.whatsapp2.value) return;
+    const igual = campos.whatsapp2.value.replace(/\D/g, '') === campos.whatsapp.value.replace(/\D/g, '');
+    erro('whats2', igual ? '' : 'Os dois números não são iguais.', campos.whatsapp2);
   });
   campos.data.addEventListener('change', () => {
     const v = campos.data.value;
@@ -445,50 +569,82 @@ function ligarAgendar() {
     else erro('data', '', campos.data);
   });
 
+  const caixaAnexo = $('#anexo');
+  const mostrarAnexo = (file, prep) => {
+    $('.anexo-vazio', caixaAnexo).hidden = true;
+    $('.anexo-cheio', caixaAnexo).hidden = false;
+    caixaAnexo.classList.add('cheio');
+    $('#comp-nome').textContent = `${file.name} (${(prep.blob.size / 1024).toFixed(0)} KB)`;
+    const prev = $('#comp-prev');
+    if (urlPrev) URL.revokeObjectURL(urlPrev);
+    if (prep.tipo.startsWith('image/')) { urlPrev = URL.createObjectURL(prep.blob); prev.src = urlPrev; prev.hidden = false; }
+    else { prev.hidden = true; prev.removeAttribute('src'); }
+  };
+  campos.comp.addEventListener('change', async () => {
+    const file = campos.comp.files && campos.comp.files[0];
+    if (!file) return;
+    erro('comp', '');
+    try { anexo = await prepararArquivo(file); mostrarAnexo(file, anexo); }
+    catch (ex) { anexo = null; erro('comp', ex.message); campos.comp.value = ''; }
+  });
+  $('#comp-trocar').addEventListener('click', (e) => { e.preventDefault(); campos.comp.click(); });
+  ['dragover', 'dragenter'].forEach((t) => caixaAnexo.addEventListener(t, (e) => { e.preventDefault(); caixaAnexo.classList.add('arrastando'); }));
+  ['dragleave', 'drop'].forEach((t) => caixaAnexo.addEventListener(t, () => caixaAnexo.classList.remove('arrastando')));
+  caixaAnexo.addEventListener('drop', (e) => {
+    e.preventDefault();
+    if (e.dataTransfer.files[0]) { const dt = new DataTransfer(); dt.items.add(e.dataTransfer.files[0]); campos.comp.files = dt.files; campos.comp.dispatchEvent(new Event('change')); }
+  });
+
   f.addEventListener('submit', async (e) => {
     e.preventDefault();
     const caixaErro = $('#form-erro'); caixaErro.hidden = true;
     const v = {
       servico: campos.servico.value, data: campos.data.value, horario: horario(),
-      nome: campos.nome.value.trim(), whatsapp: campos.whatsapp.value.replace(/\D/g, ''),
+      nome: campos.nome.value.trim(), whatsapp: campos.whatsapp.value.replace(/\D/g, ''), whatsapp_confirma: campos.whatsapp2.value.replace(/\D/g, ''),
       observacao: $('#f-obs').value.trim(), consentimento: campos.consent.checked, site: $('#f-site').value,
     };
     let primeiro = null;
     const checar = (cond, id, msg, campo) => { erro(id, cond ? '' : msg, campo); if (!cond && !primeiro) primeiro = campo; };
-    checar(!!v.servico, 'servico', 'Escolha um serviço.', campos.servico);
+    checar(!!servicoAtual(), 'servico', 'Escolha um serviço.', campos.servico);
     const dom = v.data && new Date(`${v.data}T12:00:00`).getDay() === 0;
     checar(!!v.data && !dom && v.data >= campos.data.min && v.data <= campos.data.max, 'data', dom ? 'Não atendemos aos domingos. Escolha outro dia.' : 'Escolha um dia entre hoje e os próximos 120 dias.', campos.data);
     checar(!!v.horario, 'horario', 'Escolha um horário.', f.querySelector('input[name=horario]'));
-    checar(v.nome.length >= 2, 'nome', 'Digite seu nome.', campos.nome);
-    checar(v.whatsapp.length >= 10 && v.whatsapp.length <= 11, 'whats', 'Digite o WhatsApp com DDD, ex.: (43) 99999-9999.', campos.whatsapp);
-    checar(v.consentimento, 'consent', 'Marque para podermos responder seu pedido.', campos.consent);
+    checar(v.nome.length >= 2 && /\s/.test(v.nome), 'nome', 'Digite seu nome e sobrenome.', campos.nome);
+    const errW = erroCelular(v.whatsapp);
+    checar(!errW, 'whats', errW, campos.whatsapp);
+    checar(!errW ? v.whatsapp === v.whatsapp_confirma : true, 'whats2', 'Os dois números não são iguais.', campos.whatsapp2);
+    checar(!!anexo, 'comp', 'Anexe o comprovante do Pix do sinal.', campos.comp);
+    checar(v.consentimento, 'consent', 'Marque para podermos confirmar seu pedido.', campos.consent);
     if (primeiro) { primeiro.focus(); return; }
 
-    const btn = $('#f-enviar'); btn.disabled = true; btn.lastChild.textContent = 'Enviando...';
+    const btn = $('#f-enviar'); const rot = $('span', btn);
+    btn.disabled = true; rot.textContent = 'Enviando comprovante...';
     try {
-      const r = await fetch('/api/agendar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...v, whatsapp: `55${v.whatsapp}` }) });
+      const comprovante = { tipo: anexo.tipo, base64: await paraBase64(anexo.blob) };
+      const r = await fetch('/api/agendar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...v, comprovante }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.erro || 'Não foi possível enviar agora.');
-      mostrarSucesso(v);
+      mostrarSucesso({ ...v, sinal: j.sinal });
     } catch (err) {
-      caixaErro.textContent = `${err.message} Se preferir, peça pelo WhatsApp.`;
-      caixaErro.hidden = false; caixaErro.focus?.();
-      btn.disabled = false; btn.lastChild.textContent = 'Enviar pedido de horário';
+      caixaErro.textContent = `${err.message} Se o problema continuar, chame a Letícia no WhatsApp.`;
+      caixaErro.hidden = false; caixaErro.focus();
+      btn.disabled = false; rot.textContent = 'Enviar pedido com comprovante';
     }
   });
+  return () => { if (urlPrev) URL.revokeObjectURL(urlPrev); };
 }
 
 function mostrarSucesso(v) {
-  const msg = `Oi, Letícia! Acabei de pedir um horário pelo site:\nServiço: ${v.servico}\nDia: ${dataExtenso(v.data)}\nHorário: ${v.horario}\nNome: ${v.nome}`;
+  const msg = `Oi, Letícia! Acabei de pedir um horário pelo site e anexei o comprovante do sinal:\nServiço: ${v.servico}\nDia: ${dataExtenso(v.data)}\nHorário: ${v.horario}\nNome: ${v.nome}`;
   const area = $('#area-form');
   area.innerHTML = `
     <div class="sucesso" tabindex="-1" id="sucesso">
       <svg class="check icone" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" opacity=".25"/><path d="M19 33.5l9 9 17-19"/></svg>
-      <h2>Pedido enviado, ${esc(v.nome.split(' ')[0])}!</h2>
-      <p class="lead">A Letícia já recebeu seu pedido de <strong>${esc(v.servico)}</strong> para <strong>${esc(dataExtenso(v.data))}, às ${esc(v.horario)}</strong> e vai confirmar pelo WhatsApp.</p>
-      <p class="lead">Quer agilizar? Mande a confirmação para ela agora:</p>
+      <h2>Pedido recebido, ${esc(v.nome.split(' ')[0])}!</h2>
+      <p class="lead">Recebemos seu pedido de <strong>${esc(v.servico)}</strong> para <strong>${esc(dataExtenso(v.data))}, às ${esc(v.horario)}</strong>, com o comprovante do sinal${v.sinal ? ` de ${esc(brl.format(v.sinal))}` : ''}.</p>
+      <p class="lead">Assim que a Letícia conferir o Pix, você recebe a confirmação no WhatsApp ${esc(formatarFone(v.whatsapp))}.</p>
       <div class="hero-acoes">
-        <a class="btn btn-cheio" href="${esc(whats(msg))}" target="_blank" rel="noopener noreferrer">${ico('i-whats')}Enviar no WhatsApp</a>
+        <a class="btn btn-linha" href="${esc(whats(msg))}" target="_blank" rel="noopener noreferrer">${ico('i-whats')}Avisar a Letícia no WhatsApp</a>
         <a class="btn btn-linha" href="/" data-link>Voltar para a Home</a>
       </div>
     </div>`;
@@ -532,7 +688,11 @@ function renderizar({ rolar = true } = {}) {
     const alvo = a.getAttribute('href');
     if (alvo === caminho) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
-  if (rota && rota.depois) limpar = rota.depois() || null;
+  if (rota && rota.depois) {
+    const r = rota.depois();
+    if (r && typeof r.then === 'function') r.then((fn) => { if (rotaAtual === caminho) limpar = fn || null; else if (fn) fn(); });
+    else limpar = r || null;
+  }
   if (rolar) {
     if (location.hash) { const alvo = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (alvo) { alvo.scrollIntoView(); } else window.scrollTo(0, 0); }
     else window.scrollTo(0, 0);

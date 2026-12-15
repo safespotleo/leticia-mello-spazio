@@ -74,6 +74,9 @@ export function criarMotor(dados) {
         case 'endereco':
           fecharAcoes(); partes.push({ tipo: 'texto', valor: salao.endereco || '' });
           break;
+        case 'sinal':
+          fecharAcoes(); partes.push({ tipo: 'texto', valor: `${Number(salao.sinal_percentual ?? 30)}%` });
+          break;
         case 'horario':
           fecharAcoes(); partes.push({ tipo: 'texto', valor: salao.horario || '' });
           break;
